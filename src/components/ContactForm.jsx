@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { site } from "../config/site.js";
 import { whatsappUrl } from "../lib/booking.js";
 import Icon from "./Icon.jsx";
@@ -14,6 +14,8 @@ const INITIAL = { name: "", email: "", message: "" };
 export default function ContactForm() {
   const [data, setData] = useState(INITIAL);
   const [status, setStatus] = useState("idle"); // idle | sending | success | error
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -49,12 +51,13 @@ export default function ContactForm() {
   });
 
   return (
-    // action/method: si se envía antes de que cargue React, llega igualmente.
+    // Si se envía antes de que cargue React: por correo llega igualmente (POST);
+    // por WhatsApp el botón espera. Nunca GET, que pondría los datos en la URL.
     <form
       className="contact-form"
       onSubmit={handleSubmit}
       action={byEmail ? contact.formEndpoint : undefined}
-      method={byEmail ? "POST" : undefined}
+      method="POST"
     >
       <div className="field">
         <label htmlFor="cf-name">Nombre</label>
@@ -75,7 +78,7 @@ export default function ContactForm() {
       </div>
       <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" className="gotcha" />
 
-      <button type="submit" className="btn btn-quiet" disabled={status === "sending"}>
+      <button type="submit" className="btn btn-quiet" disabled={status === "sending" || (!byEmail && !ready)}>
         {!byEmail && <Icon name="whatsapp" size={20} />}
         {!byEmail ? "Enviar por WhatsApp" : status === "sending" ? "Enviando…" : "Enviar pregunta"}
       </button>
