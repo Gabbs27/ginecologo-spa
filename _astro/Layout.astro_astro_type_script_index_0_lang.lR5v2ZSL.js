@@ -1,1 +1,0 @@
-import{t as a}from"./track.CnoHKHgB.js";document.addEventListener("click",s=>{const t=s.target.closest("a")?.href??"";t.startsWith("https://wa.me/")&&a("whatsapp"),t.startsWith("tel:")&&a("llamada")});
