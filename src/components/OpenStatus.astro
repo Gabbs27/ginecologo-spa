@@ -1,0 +1,57 @@
+---
+/**
+ * "Abierto ahora" según el horario de site.js. Se calcula en el navegador: la
+ * página es estática y se construyó otro día. Sin JS no ocupa espacio.
+ */
+---
+
+<p class="status" hidden></p>
+
+<script>
+  import { site, schedule } from "../config/site.js";
+  import { nowIn, getStatus, formatDate, formatTime } from "../lib/schedule.js";
+
+  const render = () => {
+    const status = getStatus(nowIn(site.timezone), schedule);
+    for (const el of document.querySelectorAll<HTMLElement>(".status")) {
+      if (!status) continue;
+      const day =
+        status.daysAway === 0 ? "hoy" : status.daysAway === 1 ? "mañana" : status.date && `el ${formatDate(status.date, { weekday: "long" })}`;
+      el.textContent = status.open
+        ? `Abierto ahora, hasta las ${formatTime(status.until)}`
+        : `Cerrado ahora. Abrimos ${day} a las ${formatTime(status.at)}`;
+      el.dataset.open = String(status.open);
+      el.hidden = false;
+    }
+  };
+  render();
+  setInterval(render, 60_000);
+</script>
+
+<style>
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 650;
+    color: var(--sea);
+  }
+
+  .status[hidden] {
+    display: none;
+  }
+
+  .status::before {
+    content: "";
+    flex: none;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    border: 2px solid var(--sea);
+  }
+
+  .status[data-open="true"]::before {
+    background: #1d8a55;
+    border-color: #1d8a55;
+  }
+</style>

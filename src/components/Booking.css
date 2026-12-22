@@ -1,0 +1,309 @@
+.booking {
+  min-height: 31rem;
+  padding: clamp(1.25rem, 3vw, 1.9rem);
+  background: var(--white);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 32px 64px -28px rgb(12 60 74 / 0.55);
+}
+
+.booking h2 {
+  font-size: 2rem;
+}
+
+.booking [data-focus]:focus-visible {
+  outline: none; /* recibe el foco por programa, no es un control */
+}
+
+/* Pasos: el activo se despliega; los resueltos quedan en una línea editable */
+.steps {
+  margin-top: 1.1rem;
+}
+
+.step {
+  padding-block: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+
+.step:last-child {
+  padding-bottom: 0;
+}
+
+.step-head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 1.75rem;
+}
+
+.step-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--foam);
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.step[data-state="active"] .step-mark {
+  background: var(--sea);
+  color: var(--white);
+}
+
+.step[data-state="done"] .step-mark {
+  background: var(--larimar);
+  color: var(--sea);
+}
+
+.step h3 {
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.step[data-state="todo"] h3 {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.step[data-state="done"] h3 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.step-summary {
+  flex: 1;
+  min-width: 0;
+  font-weight: 650;
+}
+
+.link-button {
+  min-height: 44px;
+  margin-block: -0.5rem;
+  padding-inline: 0.25rem;
+  color: var(--sea);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.step-body {
+  padding-top: 1rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .unfolds {
+    animation: unfold 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @keyframes unfold {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+}
+
+/* 1. Motivo */
+.options {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 54px;
+  padding: 0.6rem 1.1rem;
+  background: var(--foam);
+  border-radius: var(--radius);
+  font-weight: 600;
+  text-align: left;
+  transition: background-color 0.15s ease;
+}
+
+.options button:hover,
+.options button[aria-pressed="true"] {
+  background: var(--larimar);
+}
+
+/* 2. Día y hora */
+.days-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+
+.days-head span {
+  flex: 1;
+  font-weight: 650;
+}
+
+.days-head span::first-letter {
+  text-transform: uppercase;
+}
+
+.days-head button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.days-head button:hover:not(:disabled) {
+  background: var(--foam);
+}
+
+.days-head button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.4rem;
+}
+
+.days button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding-block: 0.55rem 0.6rem;
+  background: var(--foam);
+  border-radius: var(--radius);
+  line-height: 1.2;
+  transition: background-color 0.15s ease;
+}
+
+.days button span {
+  font-size: 0.95rem;
+}
+
+.days button strong {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 650;
+}
+
+.days button:hover,
+.times button:hover {
+  background: var(--larimar);
+}
+
+.days button[aria-pressed="true"],
+.times button[aria-pressed="true"] {
+  background: var(--sea);
+  color: var(--white);
+}
+
+.times {
+  margin-top: 0.9rem;
+}
+
+.times p {
+  margin-bottom: 0.35rem;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+
+.times div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+}
+
+.times button {
+  min-height: 44px;
+  background: var(--foam);
+  border-radius: var(--radius-small);
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  transition: background-color 0.15s ease;
+}
+
+/* 3. Datos */
+.details {
+  display: grid;
+  gap: 1rem;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.check input {
+  width: 1.35rem;
+  height: 1.35rem;
+  accent-color: var(--sea);
+}
+
+.notice {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+  padding: 0.8rem 1rem;
+  background: var(--petal);
+  border-radius: var(--radius-small);
+}
+
+.details .notice {
+  display: block;
+  margin-bottom: 0;
+}
+
+.calendar {
+  width: 100%;
+  height: min(38rem, 80vh);
+  border: 0;
+  overflow: auto; /* Cal.com crece con la lista de horas: se desplaza aquí dentro */
+}
+
+/* Cierre */
+.done {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.done dl {
+  border-block: 1px solid var(--line);
+}
+
+.done dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.75rem;
+}
+
+.done dl div + div {
+  border-top: 1px solid var(--line);
+}
+
+.done dt {
+  color: var(--ink-soft);
+}
+
+.done dd {
+  font-weight: 650;
+  text-align: right;
+}
+
+.done .link-button {
+  justify-self: center;
+}

@@ -1,0 +1,132 @@
+---
+/**
+ * Acciones siempre a mano. En móvil, barra inferior al alcance del pulgar; en
+ * escritorio, botón flotante de WhatsApp. Se apartan mientras el panel de
+ * citas está en pantalla, para no taparlo ni repetir su botón.
+ */
+import { site, whatsappLink } from "../config/site.js";
+import Icon from "./Icon.jsx";
+---
+
+<div class="quick is-away" id="acciones">
+  <a href="#agendar" class="btn btn-primary quick-book">Agendar cita</a>
+  <a href={whatsappLink} class="quick-whatsapp" target="_blank" rel="noopener noreferrer">
+    <Icon name="whatsapp" size={24} />
+    <span>WhatsApp</span>
+  </a>
+  <a href={`tel:+${site.contact.phoneE164}`} class="quick-call">
+    <Icon name="phone" size={22} />
+    <span>Llamar</span>
+  </a>
+</div>
+
+<noscript>
+  <style is:inline>
+    #acciones { transform: none; visibility: visible; }
+  </style>
+</noscript>
+
+<script>
+  // Empieza oculta para no parpadear sobre el panel al cargar.
+  const bar = document.getElementById("acciones");
+  const panel = document.getElementById("agendar");
+  if (bar && panel) {
+    new IntersectionObserver(([entry]) => bar.classList.toggle("is-away", entry.isIntersecting), {
+      rootMargin: "-100px 0px -80px 0px", // descuenta la cabecera y la propia barra
+    }).observe(panel);
+  }
+</script>
+
+<style>
+  .quick {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 40;
+    transition:
+      transform 0.25s ease,
+      visibility 0.25s;
+  }
+
+  .quick.is-away {
+    transform: translateY(150%);
+    visibility: hidden;
+  }
+
+  .quick-book,
+  .quick-call {
+    display: none;
+  }
+
+  .quick-whatsapp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 52px;
+    padding-inline: 1.3rem;
+    border-radius: 999px;
+    background: var(--whatsapp); /* verde oscuro oficial: contraste AA con blanco */
+    color: var(--white);
+    font-weight: 650;
+    text-decoration: none;
+    box-shadow: 0 12px 28px -10px rgb(7 94 84 / 0.7);
+  }
+
+  .quick-whatsapp:hover {
+    background: #05463f;
+  }
+
+  @media (max-width: 860px) {
+    .quick {
+      inset: auto 0 0 0;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 0.5rem;
+      padding: 0.6rem clamp(1rem, 4vw, 2.5rem) calc(0.6rem + env(safe-area-inset-bottom));
+      background: var(--white);
+      box-shadow: 0 -10px 30px -12px rgb(12 60 74 / 0.35);
+    }
+
+    .quick-book {
+      display: inline-flex;
+    }
+
+    .quick-whatsapp,
+    .quick-call {
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 0.1rem;
+      min-width: 4.5rem;
+      min-height: 52px;
+      padding: 0;
+      border-radius: var(--radius);
+      background: none;
+      box-shadow: none;
+      color: var(--sea);
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.2;
+      text-decoration: none;
+    }
+
+    .quick-whatsapp {
+      color: var(--whatsapp);
+    }
+
+    .quick-whatsapp:hover,
+    .quick-call:hover {
+      background: var(--foam);
+    }
+
+    /* Sitio para que la barra no tape el final de la página */
+    :global(body) {
+      padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+      background: var(--foam);
+    }
+
+    :global(main) {
+      background: var(--white);
+    }
+  }
+</style>

@@ -1,125 +1,151 @@
 ---
-import { site, whatsappLink } from "../config/site.js";
+import { site } from "../config/site.js";
+import Icon from "./Icon.jsx";
+import Mark from "./Mark.astro";
 ---
 
 <header class="header">
   <div class="container header-inner">
     <a href="#contenido" class="wordmark">
-      <span class="wordmark-name">{site.doctor.shortName}</span>
-      <span class="wordmark-specialty">{site.doctor.specialty}</span>
+      <Mark />
+      <span>
+        <strong>{site.doctor.shortName}</strong>
+        <small>{site.doctor.specialty}</small>
+      </span>
     </a>
 
-    <nav aria-label="Navegación principal">
+    <button type="button" class="menu-button" popovertarget="menu" aria-label="Abrir menú">
+      <Icon name="menu" size={26} />
+    </button>
+    <nav id="menu" popover aria-label="Navegación principal">
       <ul>
-        <li><a href="#sobre-mi">{site.sections.about}</a></li>
         <li><a href="#servicios">{site.sections.services}</a></li>
+        <li><a href="#sobre-mi">{site.sections.about}</a></li>
+        {site.faq.length > 0 && <li><a href="#preguntas">{site.sections.faq}</a></li>}
         <li><a href="#contacto">{site.sections.contact}</a></li>
       </ul>
     </nav>
 
-    <a
-      href={whatsappLink}
-      class="btn btn-primary header-cta"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      Agendar cita
-    </a>
+    <a href="#agendar" class="btn btn-primary header-cta">Agendar cita</a>
   </div>
 </header>
+
+<script>
+  // El menú móvil (popover nativo) se cierra al elegir una sección.
+  const menu = document.getElementById("menu");
+  menu?.addEventListener("click", (e) => {
+    if ((e.target as Element).closest("a") && menu.matches(":popover-open")) menu.hidePopover();
+  });
+</script>
 
 <style>
   .header {
     position: sticky;
     top: 0;
     z-index: 50;
-    background: var(--paper);
-    border-bottom: 1px solid var(--line);
+    background: var(--white);
   }
 
   .header-inner {
-    min-height: var(--header-h);
+    height: var(--header-h);
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-    flex-wrap: wrap;
-    padding-block: 0.6rem;
+    gap: clamp(1rem, 3vw, 2.25rem);
   }
 
   .wordmark {
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    gap: 0.7rem;
+    margin-right: auto;
     text-decoration: none;
-    line-height: 1.2;
+    line-height: 1.15;
   }
 
-  .wordmark-name {
+  .wordmark strong {
+    display: block;
     font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 600;
-    color: var(--ink);
+    font-size: 1.4rem;
+    font-weight: 680;
+    letter-spacing: -0.01em;
   }
 
-  .wordmark-specialty {
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--rose-deep);
+  .wordmark small {
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+
+  nav {
+    /* Anula el estilo de popover del navegador: en escritorio es una barra */
+    position: static;
+    display: block;
+    border: 0;
+    background: none;
+    color: inherit;
   }
 
   nav ul {
     display: flex;
-    gap: clamp(1.25rem, 3vw, 2.25rem);
-    list-style: none;
+    gap: clamp(1rem, 2.4vw, 2rem);
   }
 
   nav a {
-    position: relative;
-    text-decoration: none;
-    color: var(--ink);
-    font-weight: 700;
-    font-size: 0.97rem;
-    padding-block: 0.35rem;
+    display: block;
+    padding-block: 0.7rem;
+    text-decoration-color: transparent;
+    font-weight: 550;
   }
 
-  nav a::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 100%;
-    height: 2px;
-    background: var(--rose-deep);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.25s ease;
-  }
-
-  nav a:hover::after,
-  nav a:focus-visible::after {
-    transform: scaleX(1);
+  .menu-button {
+    display: none;
   }
 
   .header-cta {
-    padding: 0.6rem 1.3rem;
-    font-size: 0.95rem;
+    min-height: 44px;
+    padding-block: 0.5rem;
   }
 
-  @media (max-width: 760px) {
-    .header-inner {
-      justify-content: center;
-      text-align: center;
-    }
-
-    .wordmark {
-      align-items: center;
-      width: 100%;
+  @media (max-width: 860px) {
+    .menu-button {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      margin-right: -0.7rem;
+      color: var(--sea);
     }
 
     .header-cta {
-      display: none; /* en móvil ya está el botón flotante de WhatsApp */
+      display: none; /* en móvil, la barra inferior lleva la acción */
+    }
+
+    nav {
+      position: fixed;
+      inset: var(--header-h) 0 auto 0;
+      width: auto;
+      padding: 0.25rem clamp(1.25rem, 4vw, 2.5rem) 1.25rem;
+      background: var(--white);
+      box-shadow: 0 28px 40px -20px rgb(12 60 74 / 0.4);
+    }
+
+    nav:not(:popover-open) {
+      display: none;
+    }
+
+    nav ul {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    nav li + li {
+      border-top: 1px solid var(--line);
+    }
+
+    nav a {
+      padding-block: 0.9rem;
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 620;
     }
   }
 </style>

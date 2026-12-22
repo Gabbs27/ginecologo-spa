@@ -6,39 +6,104 @@ Demo: https://gabbs27.github.io/ginecologo-spa
 
 ## ✨ Características
 
-- **HTML estático pre-renderizado** — SEO real para búsquedas locales ("ginecólogo en…"), casi cero JavaScript en producción
-- **Datos estructurados schema.org (`Physician`)** + Open Graph + sitemap + canonical, generados desde la configuración
-- **Botón flotante de WhatsApp** para agendar citas, con mensaje predefinido
-- **Formulario de contacto** listo para [Formspree](https://formspree.io) (con honeypot antispam, estados de envío y aviso de privacidad); en modo demo lo indica en lugar de tragarse los mensajes
-- **Accesible**: labels en formularios, skip-link, contrastes AA, navegación por teclado, `prefers-reduced-motion` respetado
-- **Diseño editorial cálido**: tipografías Fraunces + Karla auto-hospedadas (sin requests a Google), animaciones de entrada sutiles
-- Responsive completo, móvil primero
+- **Agenda en la portada**: motivo, día y hora, nombre. Funciona hoy por WhatsApp y se conecta a Cal.com, Calendly, Google Calendar o un webhook cambiando una línea
+- **WhatsApp con el mensaje escrito**: motivo, fecha, hora y nombre llegan ordenados a recepción
+- **"Abierto ahora"** calculado con el horario real, en la hora del consultorio aunque la paciente esté en otro país
+- **Barra inferior en móvil** con agendar, WhatsApp y llamar al alcance del pulgar
+- **HTML estático**: SEO local, datos estructurados schema.org (`Physician`), Open Graph y sitemap
+- **Privacidad**: nada de terceros se carga hasta que la paciente abre el calendario; la analítica nunca recibe motivo, nombre ni teléfono
+- **Accesible**: teclado, lector de pantalla, contraste AA y `prefers-reduced-motion`
 
 ## 🚀 Empezar
 
 ```bash
 npm install
 npm run dev      # desarrollo en http://localhost:4321
-npm run build    # build de producción en dist/
+npm test         # pruebas de horarios y citas
+npm run build    # build en dist/ (avisa de los datos de ejemplo que falten)
 npm run preview  # previsualizar el build
 npm run deploy   # publicar en GitHub Pages
 ```
 
 ## 🩺 Personalizar para un consultorio
 
-**Todo el contenido vive en [`src/config/site.js`](src/config/site.js).** Los valores marcados `[DEMO]` son datos de ejemplo — reemplázalos antes de publicar:
+**Todo vive en [`src/config/site.js`](src/config/site.js).** Al hacer `npm run build`, la terminal lista lo que falta por completar.
 
-1. **Identidad** — nombre del doctor/a, especialidad, biografía y credenciales.
-2. **Foto** — coloca la foto profesional en `public/` (p. ej. `public/doctor.jpg`) y escribe `photo: "doctor.jpg"`. Sin foto se muestra un marco decorativo con monograma (configurable en `monogram`).
-3. **Portada y títulos** — el titular del hero (`hero.title` / `hero.emphasis` / `hero.lede`), los datos destacados (`hero.stats`) y los títulos de sección (`sections`) también se editan en el config.
-4. **Contacto** — teléfono, **WhatsApp en formato internacional sin `+`** (ej. `18091234567`), email y dirección.
-5. **Formulario** — crea una cuenta gratuita en [formspree.io](https://formspree.io), copia el endpoint (`https://formspree.io/f/XXXXXXXX`) en `formEndpoint` y el formulario queda funcionando.
-6. **Horarios, servicios y redes sociales** — edita las listas; las redes vacías (`""`) no se muestran. Mantén el campo `schema` de cada horario en sintonía (es el formato que leen los buscadores).
-7. **SEO** — título, descripción (≤160 caracteres) y `medicalSpecialty` ([valores válidos](https://schema.org/MedicalSpecialty)). Para la vista previa al compartir (WhatsApp/redes), coloca una imagen de 1200×630 px en `public/og.png`.
+1. **Contacto**: teléfono, WhatsApp en formato internacional sin `+` (ej. `18091234567`), correo, dirección y enlace de Google Maps.
+2. **Doctor/a**: nombre, biografía y credenciales. Las marcadas `[DEMO]` no se publican.
+3. **Foto**: vertical, en `public/` (p. ej. `public/doctor.jpg`), y `photo: "doctor.jpg"`.
+4. **Horario**: solo el campo `schema` (`"Mo-Fr 09:00-18:00"`). De ahí salen el horario visible, "Abierto ahora", las horas para agendar y lo que lee Google. Para el almuerzo, dos líneas con los mismos días.
+5. **Servicios, seguros (ARS), preguntas y redes**: las listas vacías no se muestran.
+6. **SEO**: título, descripción e imagen para compartir (`public/og.png`, 1200×630).
 
-### Cambiar los colores
+Enlace directo a un servicio, útil para Instagram o códigos QR: `https://tu-sitio/?motivo=control-prenatal` (el `id` del servicio).
 
-La paleta vive en [`src/styles/global.css`](src/styles/global.css) como variables CSS (`--paper`, `--ink`, `--rose`…). Cambia esas variables y todo el sitio se actualiza.
+## 📅 Conectar las citas
+
+Se elige en `booking.provider`. Si el proveedor elegido no tiene su enlace, el sitio usa WhatsApp y lo avisa al construir.
+
+| `provider` | Qué ve la paciente | Disponibilidad real | Qué necesitas |
+|---|---|---|---|
+| `whatsapp` | Elige motivo, día y hora; se abre WhatsApp con el mensaje | No: propone una hora y el consultorio confirma | El número |
+| `calcom` | Calendario de Cal.com dentro del panel | Sí | `calcom.link: "usuario/evento"` |
+| `calendly` | Calendario de Calendly dentro del panel | Sí | `calendly.link: "https://calendly.com/usuario/evento"` |
+| `google` | Agenda de citas de Google dentro del panel | Sí | `google.link`: el enlace público de tu agenda de citas |
+| `webhook` | El panel propio del sitio | Sí, si das `availabilityUrl` | Una URL de Make, n8n, Zapier o tu sistema |
+
+Con los tres calendarios externos, un servicio puede tener el suyo (otra duración, por ejemplo) con `bookingLink`.
+
+### Webhook
+
+El sitio envía un `POST` con este JSON:
+
+```json
+{
+  "type": "booking",
+  "service": { "id": "colposcopia", "title": "Colposcopía" },
+  "date": "2026-12-23",
+  "time": "15:30",
+  "timezone": "America/Santo_Domingo",
+  "durationMinutes": 30,
+  "name": "Ana Pérez",
+  "phone": "809 000 0000",
+  "firstVisit": true
+}
+```
+
+| Respuesta | Qué ve la paciente |
+|---|---|
+| `200` con `{"confirmed": true}` | "Tu cita está reservada" |
+| Cualquier otro `2xx` | "Solicitud enviada", el consultorio confirma por teléfono |
+| `409` | "Esa hora se acaba de ocupar", y elige otra |
+| Error | Puede reintentar o enviarla por WhatsApp |
+
+`availabilityUrl` (opcional) recibe `GET ?from=2026-12-22&to=2027-01-21&service=colposcopia` y devuelve las horas libres:
+
+```json
+{ "slots": { "2026-12-23": ["09:00", "09:30"], "2026-12-24": ["10:00"] } }
+```
+
+El servidor debe permitir CORS desde tu dominio. Con Zapier o Google Apps Script usa `format: "text"`: el cuerpo es el mismo JSON, sin la cabecera que esos servicios rechazan.
+
+### Confirmaciones y recordatorios automáticos por WhatsApp
+
+Requieren la API de WhatsApp Business, cuyo token es secreto y **no puede ir en este sitio**. Usa `provider: "webhook"` hacia Make, n8n o un servidor tuyo, y que ese paso guarde la cita y envíe el WhatsApp.
+
+## 🔌 Otras conexiones
+
+| Conexión | Campo | Vacío |
+|---|---|---|
+| Preguntas por correo ([Formspree](https://formspree.io) o similar) | `contact.formEndpoint` | Se envían por WhatsApp |
+| Google Maps | `contact.mapsUrl` | No se muestra "Cómo llegar" |
+| Plausible | `analytics.plausibleDomain` | Desactivada |
+| Google Analytics 4 | `analytics.ga4Id` | Desactivada |
+| Facebook, Instagram, LinkedIn | `social` | No se muestran |
+
+Eventos que se miden: `cita_iniciada`, `cita_enviada`, `whatsapp` y `llamada`. No se incluye el píxel de Meta a propósito: en un sitio de salud revela a terceros qué consulta busca cada persona.
+
+## 🎨 Diseño
+
+El azul veteado es el **larimar**, piedra que solo existe en República Dominicana; el rosa es la **rosa de Bayahíbe**, la flor nacional, y se reserva para agendar. La paleta vive en [`src/styles/global.css`](src/styles/global.css) como variables (`--larimar`, `--sea`, `--bayahibe`…). La textura es [`src/assets/larimar.webp`](src/assets/larimar.webp). Tipografías auto-hospedadas: Ysabeau y Figtree.
 
 ## 📦 Despliegue
 
@@ -56,16 +121,21 @@ Un dominio propio (`drnombre.com`) da mucha más credibilidad y mejor SEO que `u
 
 ```
 src/
-├── config/site.js        ← ⚙️ TODO el contenido se edita aquí
-├── styles/global.css     ← Sistema de diseño (colores, tipografía, motion)
-├── layouts/Layout.astro  ← <head>: SEO, Open Graph, JSON-LD schema.org
-├── pages/index.astro     ← Composición de la página
-└── components/
-    ├── Header.astro        Hero.astro        About.astro
-    ├── Services.astro      Contact.astro     Footer.astro
-    ├── WhatsAppButton.astro
-    ├── ContactForm.jsx   ← Isla de React (única parte interactiva)
-    └── Icon.astro        ← Iconos SVG de línea
+├── config/site.js          ← ⚙️ TODO el contenido y las conexiones
+├── lib/
+│   ├── schedule.js         ← Horarios, días libres, "Abierto ahora"
+│   ├── booking.js          ← Proveedores de citas (añade otro aquí)
+│   ├── track.js            ← Analítica sin datos de salud
+│   └── pending.js          ← Aviso de datos de ejemplo al construir
+├── components/
+│   ├── Booking.jsx         ← Panel de citas (React)
+│   ├── BookingCalendar.jsx ← Cal.com, Calendly y Google incrustados
+│   ├── ContactForm.jsx     ← Preguntas por correo o WhatsApp (React)
+│   ├── QuickActions.astro  ← Barra móvil y botón de WhatsApp
+│   └── Header, Hero, Services, About, Faq, Contact, Footer…
+├── layouts/Layout.astro    ← <head>: SEO, JSON-LD, analítica
+└── styles/global.css       ← Sistema de diseño
+tests/                      ← npm test
 ```
 
 ## 📝 Historia

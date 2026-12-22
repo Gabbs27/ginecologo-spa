@@ -1,78 +1,87 @@
 ---
 import { site } from "../config/site.js";
+import { isDemo } from "../lib/pending.js";
+
+const { doctor } = site;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const credentials = doctor.credentials.filter((c) => !isDemo(c));
 ---
 
-<section id="sobre-mi" class="section">
-  <div class="container about-grid">
-    <div class="reveal">
-      <p class="eyebrow">{site.sections.about}</p>
-      <h2>{site.doctor.name}</h2>
-      <p class="about-intro">{site.doctor.intro}</p>
-    </div>
-
-    <ul class="credentials reveal" style="--reveal-delay: 0.15s">
+<section id="sobre-mi" class="section about">
+  <div class:list={["container", { "with-photo": doctor.photo }]}>
+    {
+      doctor.photo && (
+        <img
+          src={`${base}${doctor.photo}`}
+          alt={doctor.photoAlt || `Retrato del ${doctor.name}`}
+          width="900"
+          height="1125"
+          loading="lazy"
+        />
+      )
+    }
+    <div>
+      <h2>{doctor.name}</h2>
+      <p class="intro">{doctor.intro}</p>
       {
-        site.doctor.credentials.map((credential) => (
-          <li>{credential}</li>
-        ))
+        credentials.length > 0 && (
+          <ul>
+            {credentials.map((credential) => (
+              <li>{credential}</li>
+            ))}
+          </ul>
+        )
       }
-    </ul>
+    </div>
   </div>
 </section>
 
 <style>
-  .about-grid {
+  .about {
+    background: var(--sea);
+    color: var(--white);
+  }
+
+  .with-photo {
     display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
-    gap: clamp(2.5rem, 6vw, 5rem);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(2rem, 6vw, 5rem);
     align-items: center;
   }
 
+  img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radius-panel);
+  }
+
   h2 {
-    font-size: clamp(1.9rem, 4vw, 2.6rem);
-    margin-block: 0.65rem 1.25rem;
+    font-size: clamp(1.5rem, 2.6vw, 1.9rem);
+    color: var(--larimar);
   }
 
-  .about-intro {
+  .intro {
+    max-width: 24em;
+    margin-top: 1.4rem;
     font-family: var(--font-display);
-    font-style: italic;
-    font-variation-settings: "opsz" 28;
-    font-size: 1.3rem;
-    line-height: 1.55;
-    color: var(--ink-soft);
+    font-size: clamp(1.75rem, 3.7vw, 2.9rem);
+    font-weight: 480;
+    line-height: 1.2;
+    letter-spacing: -0.012em;
   }
 
-  .credentials {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
+  ul {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 2.25rem;
+    color: var(--larimar);
   }
 
-  .credentials li {
-    position: relative;
-    padding: 1.1rem 1.4rem 1.1rem 2.4rem;
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-soft);
-    font-weight: 700;
-    font-size: 0.98rem;
-  }
-
-  .credentials li::before {
-    content: "";
-    position: absolute;
-    left: 1.1rem;
-    top: 1.65rem;
-    width: 0.7rem;
-    height: 2px;
-    background: var(--rose-deep);
-  }
-
-  @media (max-width: 860px) {
-    .about-grid {
-      grid-template-columns: 1fr;
+  @media (max-width: 760px) {
+    .with-photo {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

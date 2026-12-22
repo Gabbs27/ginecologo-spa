@@ -1,9 +1,9 @@
 ---
-import "@fontsource-variable/fraunces";
-import "@fontsource/karla/400.css";
-import "@fontsource/karla/700.css";
+import "@fontsource-variable/ysabeau";
+import "@fontsource-variable/figtree";
 import "../styles/global.css";
 import { site } from "../config/site.js";
+import { warnPending } from "../lib/pending.js";
 
 // BASE_URL llega sin "/" final cuando hay `base` configurada; normalizamos.
 const base = import.meta.env.BASE_URL.endsWith("/")
@@ -35,6 +35,11 @@ const jsonLd = {
 
 const socialLinks = Object.values(site.social).filter(Boolean);
 if (socialLinks.length > 0) jsonLd.sameAs = socialLinks;
+if (site.contact.mapsUrl) jsonLd.hasMap = site.contact.mapsUrl;
+
+const { plausibleDomain, ga4Id } = site.analytics;
+
+if (import.meta.env.PROD) warnPending(site);
 ---
 
 <!doctype html>
@@ -42,11 +47,7 @@ if (socialLinks.length > 0) jsonLd.sameAs = socialLinks;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- Mismo valor que --paper en src/styles/global.css (barra del navegador móvil) -->
-    <meta name="theme-color" content="#faf6f1" />
-    <!-- Marca que hay JS disponible: las animaciones de entrada (.reveal) solo
-         ocultan contenido si esta clase existe; sin JS todo queda visible. -->
-    <script is:inline>document.documentElement.classList.add("js");</script>
+    <meta name="theme-color" content="#ffffff" />
 
     <title>{site.seo.title}</title>
     <meta name="description" content={site.seo.description} />
@@ -70,32 +71,39 @@ if (socialLinks.length > 0) jsonLd.sameAs = socialLinks;
     {ogImage && <meta name="twitter:image" content={ogImage.href} />}
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    {plausibleDomain && <script is:inline defer data-domain={plausibleDomain} src="https://plausible.io/js/script.js" />}
+    {ga4Id && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`} />}
+    {
+      ga4Id && (
+        <script is:inline define:vars={{ ga4Id }}>
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { dataLayer.push(arguments); };
+          // Sin cookies ni publicidad: es un sitio de salud.
+          gtag("consent", "default", {
+            ad_storage: "denied",
+            ad_user_data: "denied",
+            ad_personalization: "denied",
+            analytics_storage: "denied",
+          });
+          gtag("js", new Date());
+          gtag("config", ga4Id, { allow_google_signals: false });
+        </script>
+      )
+    }
   </head>
   <body>
     <a href="#contenido" class="skip-link">Saltar al contenido</a>
     <slot />
 
     <script>
-      // Revela las secciones al entrar en pantalla (mejora progresiva:
-      // sin JS todo es visible; con reduced-motion no hay animación).
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-      const targets = document.querySelectorAll(".reveal");
-      if (reduced.matches || !("IntersectionObserver" in window)) {
-        targets.forEach((el) => el.classList.add("is-visible"));
-      } else {
-        const observer = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (entry.isIntersecting) {
-                entry.target.classList.add("is-visible");
-                observer.unobserve(entry.target);
-              }
-            }
-          },
-          { threshold: 0.15, rootMargin: "0px 0px -40px 0px" },
-        );
-        targets.forEach((el) => observer.observe(el));
-      }
+      import { track } from "../lib/track.js";
+
+      document.addEventListener("click", (e) => {
+        const href = (e.target as Element).closest("a")?.href ?? "";
+        if (href.startsWith("https://wa.me/")) track("whatsapp");
+        if (href.startsWith("tel:")) track("llamada");
+      });
     </script>
   </body>
 </html>

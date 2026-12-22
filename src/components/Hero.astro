@@ -1,210 +1,146 @@
 ---
+import { Image } from "astro:assets";
 import { site, whatsappLink } from "../config/site.js";
-import Icon from "./Icon.astro";
-
-const base = import.meta.env.BASE_URL.endsWith("/")
-  ? import.meta.env.BASE_URL
-  : `${import.meta.env.BASE_URL}/`;
-// Monograma del marco decorativo cuando no hay foto: usa doctor.monogram si
-// está configurado; si no, las iniciales de las dos primeras palabras del
-// nombre (quitando "Dr."/"Dra.") — con apellidos compuestos conviene fijarlo.
-const words = site.doctor.name.replace(/^Dra?\.?\s+/i, "").split(/\s+/);
-const initials =
-  site.doctor.monogram || (words[0]?.[0] ?? "") + (words[1]?.[0] ?? "");
-const photoAlt = site.doctor.photoAlt || `Retrato del ${site.doctor.name}`;
+import larimar from "../assets/larimar.webp";
+import Booking from "./Booking.jsx";
+import Icon from "./Icon.jsx";
+import OpenStatus from "./OpenStatus.astro";
 ---
 
 <section class="hero">
+  <Image
+    src={larimar}
+    alt=""
+    class="hero-stone"
+    widths={[900, 1800]}
+    sizes="100vw"
+    loading="eager"
+    fetchpriority="high"
+  />
   <div class="container hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow hero-rise" style="--rise-delay: 0.05s">
-        {site.doctor.specialty}
-      </p>
-      <h1 class="hero-rise" style="--rise-delay: 0.15s">
-        {site.hero.title} <em>{site.hero.emphasis}</em>
-      </h1>
-      <p class="lede hero-rise" style="--rise-delay: 0.25s">
-        {site.hero.lede}
-      </p>
-      <div class="hero-actions hero-rise" style="--rise-delay: 0.35s">
-        <a
-          href={whatsappLink}
-          class="btn btn-primary"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Icon name="whatsapp" size={19} />
-          Agendar cita por WhatsApp
+      <h1>{site.hero.title}</h1>
+      <p class="lede">{site.hero.lede}</p>
+      <OpenStatus />
+      <p class="hero-links">
+        <a href={whatsappLink} target="_blank" rel="noopener noreferrer">
+          <Icon name="whatsapp" size={20} /><span><span class="wide">Escribir por</span> WhatsApp</span>
         </a>
-        <a href="#servicios" class="btn btn-ghost">Conocer servicios</a>
-      </div>
-      <dl class="hero-stats hero-rise" style="--rise-delay: 0.45s">
-        {
-          site.hero.stats.map((stat) => (
-            <div>
-              <dt>{stat.label}</dt>
-              <dd>{stat.value}</dd>
-            </div>
-          ))
-        }
-      </dl>
+        <a href={`tel:+${site.contact.phoneE164}`}>
+          <Icon name="phone" size={20} />{site.contact.phoneDisplay}
+        </a>
+      </p>
     </div>
-
-    <div class="hero-portrait hero-rise" style="--rise-delay: 0.3s">
-      <div class="arch-outline" aria-hidden="true"></div>
-      <div class="arch-frame">
-        {
-          site.doctor.photo ? (
-            <img
-              src={`${base}${site.doctor.photo}`}
-              alt={photoAlt}
-              width="460"
-              height="560"
-              loading="eager"
-            />
-          ) : (
-            <div class="arch-placeholder" aria-hidden="true">
-              <span class="monogram">{initials}</span>
-              <span class="monogram-caption">{site.doctor.shortName}</span>
-            </div>
-          )
-        }
-      </div>
+    <div id="agendar" class="hero-booking">
+      <Booking client:load />
     </div>
   </div>
 </section>
 
 <style>
   .hero {
-    padding-block: clamp(3.5rem, 8vw, 6rem) clamp(3rem, 7vw, 5rem);
-    overflow: hidden;
-  }
-
-  .hero-grid {
-    display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
-    gap: clamp(2.5rem, 6vw, 5rem);
-    align-items: center;
-  }
-
-  h1 {
-    font-size: clamp(2.5rem, 5.5vw, 3.9rem);
-    margin-block: 1rem 1.25rem;
-  }
-
-  h1 em {
-    font-style: italic;
-    font-variation-settings: "opsz" 72, "SOFT" 60;
-    color: var(--rose-deep);
-  }
-
-  .lede {
-    font-size: 1.2rem;
-    color: var(--ink-soft);
-    max-width: 30rem;
-  }
-
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.9rem;
-    margin-top: 2rem;
-  }
-
-  .hero-stats {
-    display: flex;
-    gap: clamp(1.5rem, 4vw, 3rem);
-    margin-top: 2.75rem;
-    padding-top: 1.75rem;
-    border-top: 1px solid var(--line);
-  }
-
-  .hero-stats dt {
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
-  }
-
-  .hero-stats dd {
-    font-family: var(--font-display);
-    font-size: 1.45rem;
-    font-weight: 600;
-    color: var(--ink);
-    margin-top: 0.15rem;
-  }
-
-  /* Retrato con marco en arco */
-  .hero-portrait {
     position: relative;
-    justify-self: center;
-    width: min(100%, 420px);
+    isolation: isolate;
+    overflow: clip;
+    background: var(--larimar);
   }
 
-  .arch-frame {
-    position: relative;
-    border-radius: var(--radius-arch);
-    overflow: hidden;
-    box-shadow: var(--shadow-lift);
-    aspect-ratio: 4 / 5;
-    background: linear-gradient(160deg, var(--rose-tint), var(--paper-deep) 70%);
-  }
-
-  .arch-frame img {
+  .hero-stone {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
 
-  .arch-outline {
-    position: absolute;
-    inset: 0;
-    transform: translate(16px, 16px);
-    border: 1.5px solid var(--rose);
-    border-radius: var(--radius-arch);
-    opacity: 0.55;
+  /* La piedra se desplaza más lento que la página (solo donde se admite) */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .hero-stone {
+        height: 118%;
+        animation: drift linear both;
+        animation-timeline: scroll();
+        animation-range: 0 100vh;
+      }
+
+      @keyframes drift {
+        from {
+          transform: translateY(-15%);
+        }
+        to {
+          transform: none;
+        }
+      }
+    }
   }
 
-  .arch-placeholder {
-    height: 100%;
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+    gap: clamp(2rem, 6vw, 5.5rem);
+    align-items: start;
+    padding-block: clamp(2.5rem, 6vw, 5rem) clamp(3rem, 7vw, 6rem);
+  }
+
+  .hero-copy {
+    padding-top: clamp(0rem, 4vw, 3.5rem);
+  }
+
+  h1 {
+    max-width: 11ch;
+    font-size: clamp(2.9rem, 7.2vw, 6rem);
+    font-weight: 620;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+
+  .lede {
+    max-width: 30rem;
+    margin-block: 1.6rem 1.75rem;
+    font-size: 1.25rem;
+    line-height: 1.5;
+    color: var(--sea);
+  }
+
+  .hero-links {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .hero-links a {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
+    gap: 0.55rem;
+    min-height: 44px;
+    font-weight: 650;
   }
 
-  .monogram {
-    font-family: var(--font-display);
-    font-size: clamp(5rem, 12vw, 7.5rem);
-    font-weight: 500;
-    font-style: italic;
-    color: var(--rose-deep);
-    line-height: 1;
-  }
-
-  .monogram-caption {
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
-  }
-
-  @media (max-width: 860px) {
+  @media (max-width: 900px) {
     .hero-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: 2.25rem 3rem;
     }
 
-    .hero-portrait {
-      grid-row: 1;
-      width: min(100%, 320px);
+    h1 {
+      max-width: none;
+      font-size: clamp(2.9rem, 13vw, 5rem);
     }
 
-    .hero-stats {
-      flex-wrap: wrap;
-      gap: 1.25rem 2rem;
+    .lede {
+      margin-block: 1.1rem 1rem;
+      font-size: 1.15rem;
+    }
+
+    .wide {
+      display: none;
+    }
+
+    .hero-booking {
+      width: 100%;
+      max-width: 34rem;
     }
   }
 </style>
