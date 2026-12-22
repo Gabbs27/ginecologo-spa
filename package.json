@@ -8,8 +8,7 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist --dotfiles",
+    "deploy": "vercel --prod",
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {
@@ -20,8 +19,5 @@
     "astro": "^5.7.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
-  },
-  "devDependencies": {
-    "gh-pages": "^6.3.0"
   }
 }

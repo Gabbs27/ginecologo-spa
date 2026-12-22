@@ -2,7 +2,7 @@
 
 Landing page profesional para consultorios médicos, construida con [Astro](https://astro.build) y React. Pensada como **template**: todo el contenido se personaliza editando **un solo archivo**, sin tocar componentes.
 
-Demo: https://gabbs27.github.io/ginecologo-spa
+Demo: https://dr-abreu-cornelio.vercel.app
 
 ## ✨ Características
 
@@ -22,7 +22,7 @@ npm run dev      # desarrollo en http://localhost:4321
 npm test         # pruebas de horarios y citas
 npm run build    # build en dist/ (avisa de los datos de ejemplo que falten)
 npm run preview  # previsualizar el build
-npm run deploy   # publicar en GitHub Pages
+npm run deploy   # publicar en Vercel
 ```
 
 ## 🩺 Personalizar para un consultorio
@@ -107,15 +107,19 @@ El azul veteado es el **larimar**, piedra que solo existe en República Dominica
 
 ## 📦 Despliegue
 
-### GitHub Pages (configurado)
+El sitio está en [Vercel](https://vercel.com), sin adaptador: es HTML estático y Vercel detecta Astro solo.
 
-`npm run deploy` construye y publica `dist/` en la rama `gh-pages`. Si cambias de repositorio, actualiza `site` y `base` en [`astro.config.mjs`](astro.config.mjs).
+```bash
+npm i -g vercel   # una vez
+vercel login      # una vez
+npm run deploy    # publica en producción
+```
 
-### Dominio propio (recomendado para un consultorio real)
+`vercel` a secas publica una vista previa en otra dirección, sin tocar producción. Las cabeceras de caché y seguridad están en [`vercel.json`](vercel.json).
 
-Un dominio propio (`drnombre.com`) da mucha más credibilidad y mejor SEO que `usuario.github.io`. Con dominio propio: configura el dominio en GitHub Pages, cambia `site` en `astro.config.mjs`, elimina la línea `base` y actualiza la URL del `Sitemap:` en `public/robots.txt`.
+### Dominio propio
 
-> Nota: mientras el sitio viva bajo `usuario.github.io/repo`, el `robots.txt` no tiene efecto (los buscadores solo leen el de la raíz del dominio). Envía el sitemap manualmente por [Google Search Console](https://search.google.com/search-console); con dominio propio el `robots.txt` sí funciona.
+En Vercel, **Settings → Domains**, añade el dominio y vuelve a publicar. Las direcciones del SEO, el sitemap y `robots.txt` cambian solas: salen de `VERCEL_PROJECT_PRODUCTION_URL` en [`astro.config.mjs`](astro.config.mjs).
 
 ## 🗂 Estructura
 
