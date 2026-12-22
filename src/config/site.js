@@ -16,7 +16,7 @@ export const site = {
   doctor: {
     name: "Dr. Pablo Francisco Abreu Cornelio",
     shortName: "Dr. Abreu Cornelio",
-    specialty: "Ginecología y Obstetricia",
+    specialty: "Ginecología, Obstetricia y Mastología",
     // Foto profesional, vertical (4:5) y de al menos 900 px de ancho. Coloca el
     // archivo en /public (p. ej. /public/doctor.jpg) y escribe aquí "doctor.jpg".
     // Vacío = la sección «Sobre mí» se muestra sin retrato.
@@ -133,6 +133,12 @@ export const site = {
         "Acompañamiento y seguimiento completo durante todo el embarazo, para ti y tu bebé.",
     },
     {
+      id: "consulta-mastologia",
+      title: "Consulta de Mastología",
+      description:
+        "Evaluación y seguimiento de la salud de tus mamas, con orientación clara en cada paso.",
+    },
+    {
       id: "colposcopia",
       title: "Colposcopía",
       description:
@@ -193,15 +199,16 @@ export const site = {
 
   // ── SEO ──────────────────────────────────────────────────────────────────
   seo: {
-    title: "Dr. Pablo Francisco Abreu Cornelio, Ginecología y Obstetricia",
+    title: "Dr. Pablo Francisco Abreu Cornelio: Ginecología, Obstetricia y Mastología",
     // Idealmente 160 caracteres o menos: Google trunca las más largas.
     description:
-      "Consultorio del Dr. Pablo Francisco Abreu Cornelio: ginecología y " +
-      "obstetricia, control prenatal, colposcopía y planificación familiar.",
+      "Consultorio del Dr. Pablo Francisco Abreu Cornelio: ginecología, obstetricia " +
+      "y mastología. Control prenatal, colposcopía y planificación familiar.",
     // Especialidad para los datos estructurados de Google, en inglés.
     // Valores válidos: https://schema.org/MedicalSpecialty
     // (ej. "Gynecologic", "Pediatric", "Cardiovascular", "Dermatology", "PrimaryCare")
-    medicalSpecialty: "Gynecologic",
+    // Mastología no tiene valor propio en esa lista; va en el título y la descripción.
+    medicalSpecialty: ["Gynecologic", "Obstetric"],
     // Imagen para vistas previas al compartir (WhatsApp, redes). 1200×630 px,
     // colócala en /public y escribe aquí su nombre. Vacío = sin og:image.
     ogImage: "og.png",

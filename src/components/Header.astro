@@ -71,8 +71,28 @@ import Mark from "./Mark.astro";
   }
 
   .wordmark small {
+    display: block;
     font-size: 0.92rem;
+    text-wrap: balance;
     color: var(--ink-soft);
+  }
+
+  /* La especialidad completa cabe en una línea desde 360 px */
+  @media (max-width: 420px) {
+    .header-inner {
+      gap: 0.5rem;
+    }
+
+    .wordmark small {
+      font-size: 0.84rem;
+    }
+  }
+
+  /* Si falta ancho, cede la especialidad (pasa a dos líneas), no el menú */
+  nav,
+  .header-cta {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 
   nav {
